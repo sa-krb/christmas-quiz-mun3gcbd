@@ -227,7 +227,12 @@
       transition: width .45s ease;
     }
 
-    .riddle-copy { margin-top: 21px; color: var(--brown); font-size: 16px; }
+    .riddle-copy {
+      margin-top: 21px;
+      color: var(--brown);
+      font-size: 16px;
+      text-align: left;
+    }
     .answer-form { margin-top: 26px; }
     .intro-form { margin: 0; }
 
@@ -462,13 +467,11 @@
             </div>
             <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
           </div>
-          <p class="eyebrow" id="puzzle-eyebrow"></p>
           <h2 id="puzzle-title"></h2>
           <p class="riddle-copy" id="riddle-copy"></p>
           <form class="answer-form" id="answer-form">
-            <label class="eyebrow" for="answer-input">こたえを入力してください</label>
             <input class="answer-input" id="answer-input" name="answer" type="text" autocomplete="off" placeholder="答えを入力" required>
-            <button class="primary-button" type="submit">こたえ合わせ</button>
+            <button class="primary-button" type="submit">答え合わせ</button>
           </form>
           <button class="text-button" id="hint-button" type="button" aria-expanded="false">ヒントを見る</button>
           <p class="hint-box" id="hint-box" aria-live="polite"></p>
@@ -530,22 +533,22 @@
       passcode: "あるようで無いクリスマス",
       puzzles: [
         {
-          title: "最初の手がかり",
-          prompt: "かぞえきれないほどの動物たちが、ある船に乗り込んでいきます。\nが、その船は普通の船ではなく、大洪水から命を守るために造られたものでした。よし、トナカイもちゃんといますね。\n\nさて、その船の名前はなんでしょう？",
+          title: "Question 1",
+          prompt: "かぞえきれないほどの動物たちが、ある船に乗り込んでいきます。が、その船は普通の船ではなく、大洪水から命を守るために造られたものでした。よし、トナカイもちゃんといますね。\n\nさて、その船の名前はなんでしょう？",
           answers: ["ノアの方舟", "ノアのはこぶね", "ノアの箱舟"],
-          hints: ["聖書に登場する船です。", "動物たちを乗せて洪水から守りました。"]
+          hints: ["聖書に登場する船です。"]
         },
         {
-          title: "次の手がかり",
-          prompt: "がらりと景色が変わり、山や湖が雪や氷に覆われる季節がやってきました。\nくつを履き替え、板やそりなどを使って楽しむ競技がしたくなりますね。\n\nこれらを何と呼ぶでしょう？",
+          title: "Question 2",
+          prompt: "がらりと景色が変わり、山や湖が雪や氷に覆われる季節がやってきました。くつを履き替え、板やそりなどを使って楽しむ競技がしたくなりますね。\n\nこれらを何と呼ぶでしょう？",
           answers: ["ウィンタースポーツ", "ウインタースポーツ", "冬のスポーツ"],
-          hints: ["雪や氷で楽しむスポーツです。", "スキーやスノーボードなどがあります。"]
+          hints: ["スキーやスノーボードなどがあります。"]
         },
         {
-          title: "最後の手がかり",
-          prompt: "みんな、プレゼントをもらうときには中身だけでなく、見た目にもわくわくするものです。\nふだんより特別な贈り物に見えるよう、包装紙やリボンで飾ることを何というでしょう？",
+          title: "Question 3",
+          prompt: "みんな、プレゼントをもらうときには中身だけでなく、見た目にもわくわくするものです。ふだんより特別な贈り物に見えるよう、包装紙やリボンで飾ります。\n\nそれを何というでしょう？",
           answers: ["ラッピング", "ラップ", "包装"],
-          hints: ["プレゼントを包むときに使う言葉です。", "包装紙やリボンで飾ります。"]
+          hints: ["プレゼントを包むときに使う言葉です。"]
         }
       ],
       finishTitle: "プレゼントを探しに行こう！",
@@ -595,7 +598,6 @@
         `${String(puzzleIndex + 1).padStart(2, "0")} / ${String(CHRISTMAS_QUIZ.puzzles.length).padStart(2, "0")}`;
       document.querySelector("#progress-bar").style.width =
         `${((puzzleIndex + 1) / CHRISTMAS_QUIZ.puzzles.length) * 100}%`;
-      document.querySelector("#puzzle-eyebrow").textContent = `PUZZLE ${String(puzzleIndex + 1).padStart(2, "0")}`;
       document.querySelector("#puzzle-title").textContent = puzzle.title;
       document.querySelector("#riddle-copy").textContent = puzzle.prompt;
       answerInput.value = "";
@@ -696,7 +698,7 @@
           showResult();
         }
         isTransitioning = false;
-      }, 850);
+      }, 2000);
     }
 
     document.querySelector("#intro-title").textContent = CHRISTMAS_QUIZ.introTitle;
@@ -740,7 +742,7 @@
       hintBox.textContent = hints[hintIndex];
       hintIndex += 1;
       hintButton.setAttribute("aria-expanded", "true");
-      hintButton.textContent = hintIndex < hints.length ? "もうひとつヒントを見る" : "ヒントを表示中";
+      hintButton.textContent = hintIndex < hints.length ? "もうひとつヒントを見る" : "頑張って！";
       hintButton.disabled = hintIndex >= hints.length;
     });
 
