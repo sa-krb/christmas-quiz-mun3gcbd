@@ -224,6 +224,7 @@
 
     .riddle-copy { margin-top: 21px; color: var(--cream); font-size: 16px; }
     .answer-form { margin-top: 26px; }
+    .intro-form { margin: 0; }
 
     .answer-input {
       width: 100%;
@@ -241,6 +242,9 @@
     .answer-input::placeholder { color: #a7afa2; }
     .answer-input:focus { border-color: var(--gold); background: rgb(8 22 17 / 78%); }
     .answer-form .primary-button { margin-top: 12px; }
+    .intro-form .answer-input { margin-bottom: 12px; }
+    .intro-feedback { min-height: 24px; margin: 12px 0 0; color: var(--gold-bright); font-size: 12px; line-height: 1.8; white-space: pre-line; }
+    .intro-feedback.is-error { color: #f1aaa0; }
 
     .text-button {
       margin-top: 18px;
@@ -337,7 +341,12 @@
           <h1 id="intro-title"></h1>
           <p class="intro-copy" id="intro-copy"></p>
           <div class="divider" aria-hidden="true">✧</div>
-          <button class="primary-button" id="start-button" type="button">謎解きをはじめる</button>
+          <form class="intro-form" id="intro-form">
+            <label class="eyebrow" for="intro-passcode">あなたのクリスマスは？</label>
+            <input class="answer-input" id="intro-passcode" name="passcode" type="text" autocomplete="off" placeholder="打ち込んでみて" required>
+            <button class="primary-button" id="start-button" type="submit">決定</button>
+          </form>
+          <p class="intro-feedback" id="intro-feedback" aria-live="polite"></p>
         </div>
 
         <div class="scene" id="puzzle" hidden>
@@ -378,6 +387,7 @@
     const CHRISTMAS_QUIZ = {
       introTitle: "クリスマスの朝に",
       introMessage: "おはよう！メリークリスマス！\nサンタさんからちょっとした謎解きのプレゼントだよ",
+      passcode: "あるようで無いクリスマス",
       puzzles: [
         {
           title: "最初の手がかり",
@@ -409,6 +419,8 @@
       finish: document.querySelector("#finish")
     };
     const answerInput = document.querySelector("#answer-input");
+    const introPasscode = document.querySelector("#intro-passcode");
+    const introFeedback = document.querySelector("#intro-feedback");
     const feedback = document.querySelector("#feedback");
     const hintBox = document.querySelector("#hint-box");
     const hintButton = document.querySelector("#hint-button");
@@ -491,7 +503,20 @@
     document.querySelector("#finish-copy").textContent = CHRISTMAS_QUIZ.finishMessage;
     document.querySelector("#finish-place").textContent = CHRISTMAS_QUIZ.giftLocation;
 
-    document.querySelector("#start-button").addEventListener("click", renderPuzzle);
+    document.querySelector("#intro-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const passcode = normalizeAnswer(introPasscode.value);
+      if (passcode !== normalizeAnswer(CHRISTMAS_QUIZ.passcode)) {
+        introFeedback.textContent = "そうなんだ。\n残念ながらこの謎解きを作ったサンタさんは\n違うクリスマスを想定していたみたい。";
+        introFeedback.classList.add("is-error");
+        introPasscode.focus();
+        return;
+      }
+
+      introFeedback.textContent = "";
+      introFeedback.classList.remove("is-error");
+      renderPuzzle();
+    });
     document.querySelector("#answer-form").addEventListener("submit", handleAnswer);
     hintButton.addEventListener("click", () => {
       const hints = CHRISTMAS_QUIZ.puzzles[puzzleIndex].hints;
