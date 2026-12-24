@@ -570,7 +570,7 @@
     });
 
     const snow = document.querySelector("#snowfall");
-    const snowCount = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 32;
+    const snowCount = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 64;
     for (let index = 0; index < snowCount; index += 1) {
       const flake = document.createElement("span");
       flake.className = "snowflake";
