@@ -227,7 +227,12 @@
       transition: width .45s ease;
     }
 
-    .riddle-copy { margin-top: 21px; color: var(--brown); font-size: 16px; }
+    .riddle-copy {
+      margin-top: 21px;
+      color: var(--brown);
+      font-size: 16px;
+      text-align: left;
+    }
     .answer-form { margin-top: 26px; }
     .intro-form { margin: 0; }
 
@@ -462,13 +467,11 @@
             </div>
             <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
           </div>
-          <p class="eyebrow" id="puzzle-eyebrow"></p>
           <h2 id="puzzle-title"></h2>
           <p class="riddle-copy" id="riddle-copy"></p>
           <form class="answer-form" id="answer-form">
-            <label class="eyebrow" for="answer-input">こたえを入力してください</label>
             <input class="answer-input" id="answer-input" name="answer" type="text" autocomplete="off" placeholder="答えを入力" required>
-            <button class="primary-button" type="submit">こたえ合わせ</button>
+            <button class="primary-button" type="submit">答え合わせ</button>
           </form>
           <button class="text-button" id="hint-button" type="button" aria-expanded="false">ヒントを見る</button>
           <p class="hint-box" id="hint-box" aria-live="polite"></p>
@@ -489,8 +492,8 @@
           <h2>謎解きクリア！</h2>
           <div class="result-stats">
             <div class="result-stat">
-              <strong id="correct-count"></strong>
-              <span>正解数</span>
+              <strong id="perfect-count"></strong>
+              <span>ヒントなし・一発正解</span>
             </div>
             <div class="result-stat">
               <strong id="elapsed-time"></strong>
@@ -530,22 +533,22 @@
       passcode: "あるようで無いクリスマス",
       puzzles: [
         {
-          title: "最初の手がかり",
-          prompt: "かぞえきれないほどの動物たちが、ある船に乗り込んでいきます。\nが、その船は普通の船ではなく、大洪水から命を守るために造られたものでした。よし、トナカイもちゃんといますね。\n\nさて、その船の名前はなんでしょう？",
+          title: "Question 1",
+          prompt: "かぞえきれないほどの動物たちが、ある船に乗り込んでいきます。が、その船は普通の船ではなく、大洪水から命を守るために造られたものでした。よし、トナカイもちゃんといますね。\n\nさて、その船の名前はなんでしょう？",
           answers: ["ノアの方舟", "ノアのはこぶね", "ノアの箱舟"],
-          hints: ["聖書に登場する船です。", "動物たちを乗せて洪水から守りました。"]
+          hints: ["聖書に登場する船です。"]
         },
         {
-          title: "次の手がかり",
-          prompt: "がらりと景色が変わり、山や湖が雪や氷に覆われる季節がやってきました。\nくつを履き替え、板やそりなどを使って楽しむ競技がしたくなりますね。\n\nこれらを何と呼ぶでしょう？",
+          title: "Question 2",
+          prompt: "がらりと景色が変わり、山や湖が雪や氷に覆われる季節がやってきました。くつを履き替え、板やそりなどを使って楽しむ競技がしたくなりますね。\n\nこれらを何と呼ぶでしょう？",
           answers: ["ウィンタースポーツ", "ウインタースポーツ", "冬のスポーツ"],
-          hints: ["雪や氷で楽しむスポーツです。", "スキーやスノーボードなどがあります。"]
+          hints: ["スキーやスノーボードなどがあります。"]
         },
         {
-          title: "最後の手がかり",
-          prompt: "みんな、プレゼントをもらうときには中身だけでなく、見た目にもわくわくするものです。\nふだんより特別な贈り物に見えるよう、包装紙やリボンで飾ることを何というでしょう？",
+          title: "Question 3",
+          prompt: "みんな、プレゼントをもらうときには中身だけでなく、見た目にもわくわくするものです。ふだんより特別な贈り物に見えるよう、包装紙やリボンで飾ります。\n\nそれを何というでしょう？",
           answers: ["ラッピング", "ラップ", "包装"],
-          hints: ["プレゼントを包むときに使う言葉です。", "包装紙やリボンで飾ります。"]
+          hints: ["プレゼントを包むときに使う言葉です。"]
         }
       ],
       finishTitle: "プレゼントを探しに行こう！",
@@ -570,7 +573,9 @@
     let puzzleIndex = 0;
     let hintIndex = 0;
     let isTransitioning = false;
-    let correctCount = 0;
+    let perfectCount = 0;
+    let usedHint = false;
+    let answeredIncorrectly = false;
     let quizStartedAt = 0;
 
     function showScreen(name) {
@@ -587,11 +592,12 @@
     function renderPuzzle() {
       const puzzle = CHRISTMAS_QUIZ.puzzles[puzzleIndex];
       hintIndex = 0;
+      usedHint = false;
+      answeredIncorrectly = false;
       document.querySelector("#progress-count").textContent =
         `${String(puzzleIndex + 1).padStart(2, "0")} / ${String(CHRISTMAS_QUIZ.puzzles.length).padStart(2, "0")}`;
       document.querySelector("#progress-bar").style.width =
         `${((puzzleIndex + 1) / CHRISTMAS_QUIZ.puzzles.length) * 100}%`;
-      document.querySelector("#puzzle-eyebrow").textContent = `PUZZLE ${String(puzzleIndex + 1).padStart(2, "0")}`;
       document.querySelector("#puzzle-title").textContent = puzzle.title;
       document.querySelector("#riddle-copy").textContent = puzzle.prompt;
       answerInput.value = "";
@@ -633,7 +639,7 @@
     }
 
     function showResult() {
-      document.querySelector("#correct-count").textContent = `${correctCount} / 3`;
+      document.querySelector("#perfect-count").textContent = `${perfectCount} / 3`;
       document.querySelector("#elapsed-time").textContent = formatElapsed(Date.now() - quizStartedAt);
       showScreen("result");
     }
@@ -670,13 +676,16 @@
       const isCorrect = puzzle.answers.some((candidate) => normalizeAnswer(candidate) === answer);
 
       if (!isCorrect) {
+        answeredIncorrectly = true;
         feedback.textContent = "もう一度考えてみてね。ヒントも使えるよ。";
         feedback.classList.add("is-error");
         answerInput.focus();
         return;
       }
 
-      correctCount += 1;
+      if (!usedHint && !answeredIncorrectly) {
+        perfectCount += 1;
+      }
       isTransitioning = true;
       feedback.textContent = "正解！すてきなひらめきです。";
       feedback.classList.remove("is-error");
@@ -689,7 +698,7 @@
           showResult();
         }
         isTransitioning = false;
-      }, 850);
+      }, 2000);
     }
 
     document.querySelector("#intro-title").textContent = CHRISTMAS_QUIZ.introTitle;
@@ -711,7 +720,7 @@
       introFeedback.textContent = "";
       introFeedback.classList.remove("is-error");
       puzzleIndex = 0;
-      correctCount = 0;
+      perfectCount = 0;
       quizStartedAt = Date.now();
       renderPuzzle();
     });
@@ -729,10 +738,11 @@
     hintButton.addEventListener("click", () => {
       const hints = CHRISTMAS_QUIZ.puzzles[puzzleIndex].hints;
       if (hintIndex >= hints.length) return;
+      usedHint = true;
       hintBox.textContent = hints[hintIndex];
       hintIndex += 1;
       hintButton.setAttribute("aria-expanded", "true");
-      hintButton.textContent = hintIndex < hints.length ? "もうひとつヒントを見る" : "ヒントを表示中";
+      hintButton.textContent = hintIndex < hints.length ? "もうひとつヒントを見る" : "頑張って！";
       hintButton.disabled = hintIndex >= hints.length;
     });
 
