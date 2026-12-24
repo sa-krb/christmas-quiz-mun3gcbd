@@ -489,8 +489,8 @@
           <h2>謎解きクリア！</h2>
           <div class="result-stats">
             <div class="result-stat">
-              <strong id="correct-count"></strong>
-              <span>正解数</span>
+              <strong id="perfect-count"></strong>
+              <span>ヒントなし・一発正解</span>
             </div>
             <div class="result-stat">
               <strong id="elapsed-time"></strong>
@@ -570,7 +570,9 @@
     let puzzleIndex = 0;
     let hintIndex = 0;
     let isTransitioning = false;
-    let correctCount = 0;
+    let perfectCount = 0;
+    let usedHint = false;
+    let answeredIncorrectly = false;
     let quizStartedAt = 0;
 
     function showScreen(name) {
@@ -587,6 +589,8 @@
     function renderPuzzle() {
       const puzzle = CHRISTMAS_QUIZ.puzzles[puzzleIndex];
       hintIndex = 0;
+      usedHint = false;
+      answeredIncorrectly = false;
       document.querySelector("#progress-count").textContent =
         `${String(puzzleIndex + 1).padStart(2, "0")} / ${String(CHRISTMAS_QUIZ.puzzles.length).padStart(2, "0")}`;
       document.querySelector("#progress-bar").style.width =
@@ -633,7 +637,7 @@
     }
 
     function showResult() {
-      document.querySelector("#correct-count").textContent = `${correctCount} / 3`;
+      document.querySelector("#perfect-count").textContent = `${perfectCount} / 3`;
       document.querySelector("#elapsed-time").textContent = formatElapsed(Date.now() - quizStartedAt);
       showScreen("result");
     }
@@ -670,13 +674,16 @@
       const isCorrect = puzzle.answers.some((candidate) => normalizeAnswer(candidate) === answer);
 
       if (!isCorrect) {
+        answeredIncorrectly = true;
         feedback.textContent = "もう一度考えてみてね。ヒントも使えるよ。";
         feedback.classList.add("is-error");
         answerInput.focus();
         return;
       }
 
-      correctCount += 1;
+      if (!usedHint && !answeredIncorrectly) {
+        perfectCount += 1;
+      }
       isTransitioning = true;
       feedback.textContent = "正解！すてきなひらめきです。";
       feedback.classList.remove("is-error");
@@ -711,7 +718,7 @@
       introFeedback.textContent = "";
       introFeedback.classList.remove("is-error");
       puzzleIndex = 0;
-      correctCount = 0;
+      perfectCount = 0;
       quizStartedAt = Date.now();
       renderPuzzle();
     });
@@ -729,6 +736,7 @@
     hintButton.addEventListener("click", () => {
       const hints = CHRISTMAS_QUIZ.puzzles[puzzleIndex].hints;
       if (hintIndex >= hints.length) return;
+      usedHint = true;
       hintBox.textContent = hints[hintIndex];
       hintIndex += 1;
       hintButton.setAttribute("aria-expanded", "true");
