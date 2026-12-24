@@ -116,27 +116,89 @@
       showScreen("result");
     }
 
-    function revealLetters(choice) {
-      const questionLetters = choice === "bread"
-        ? ["か", "が", "み"]
-        : ["が", "く", "ふ"];
-      const answerLetters = ["の", "う", "ら"];
-      const letters = questionLetters.flatMap((letter, index) => [letter, answerLetters[index]]);
+    let branchChoice = "";
+    let revealStage = 1;
 
-      const container = document.querySelector("#revealed-letters");
-      container.replaceChildren();
-      letters.forEach((letter) => {
-        const element = document.createElement("span");
-        element.className = "revealed-letter";
-        element.textContent = letter;
-        container.append(element);
-      });
+    const revealTitle = document.querySelector("#reveal-title");
+    const revealAnswerForm = document.querySelector("#reveal-answer-form");
+    const revealAnswerInput = document.querySelector("#reveal-answer-input");
+    const revealFeedback = document.querySelector("#reveal-feedback");
+    const revealNext = document.querySelector("#reveal-next");
+    const maskedPuzzles = document.querySelector("#masked-puzzles");
 
+    function startReveal(choice) {
+      branchChoice = choice;
+      revealStage = 1;
+      revealAnswerInput.value = "";
+      revealFeedback.textContent = "";
+      revealFeedback.classList.remove("is-error");
+      revealTitle.textContent = "3つの答えの最初の文字を出題順に並べると…？";
+      revealAnswerForm.hidden = false;
+      revealAnswerInput.placeholder = "ひらがなで入力";
+      maskedPuzzles.hidden = true;
+      revealNext.hidden = true;
       showScreen("reveal");
-      const letterElements = container.querySelectorAll(".revealed-letter");
-      letterElements.forEach((element, index) => {
-        window.setTimeout(() => element.classList.add("is-visible"), 250 * index);
-      });
+      revealAnswerInput.focus();
+    }
+
+    function showRevealNextStage() {
+      revealFeedback.textContent = "";
+      revealFeedback.classList.remove("is-error");
+      revealAnswerForm.hidden = true;
+      maskedPuzzles.hidden = true;
+      revealNext.hidden = false;
+
+      if (revealStage === 2) {
+        revealTitle.textContent = branchChoice === "bread"
+          ? "では、3つの問題の最初の文字を出題順に並べると…？"
+          : "では、3つの問題の二文目の最初の文字を出題順に並べると…？";
+        revealNext.textContent = "次へ";
+      } else if (revealStage === 4) {
+        maskedPuzzles.replaceChildren();
+        CHRISTMAS_QUIZ.puzzles.forEach((puzzle, index) => {
+          const item = document.createElement("p");
+          item.className = "masked-puzzle";
+
+          const number = document.createElement("strong");
+          number.textContent = `Question ${index + 1}`;
+          item.append(number);
+
+          let sentenceIndex = 0;
+          const maskedPrompt = puzzle.prompt.replace(/[^。]*。/g, (sentence) => {
+            sentenceIndex += 1;
+            const sentenceToMask = branchChoice === "bread" ? 1 : 2;
+            return sentenceIndex === sentenceToMask
+              ? `${"＊".repeat(Array.from(sentence).length)}\n`
+              : sentence;
+          });
+          const copy = document.createTextNode(maskedPrompt);
+          item.append(copy);
+          maskedPuzzles.append(item);
+        });
+        maskedPuzzles.hidden = false;
+        revealTitle.textContent = "ヒントは\nちゃんとあなたが持ってるよ";
+        revealNext.textContent = "答えを入力する";
+      } else if (revealStage === 5) {
+        revealAnswerInput.value = "";
+        revealAnswerInput.placeholder = "ひらがなで入力";
+        revealAnswerForm.hidden = false;
+        revealNext.hidden = true;
+        revealTitle.textContent = branchChoice === "bread"
+          ? "3つの問題の最初の文字を出題順に並べ、そこにさっきのひらがな3文字をくっつけると…？"
+          : "3つの問題の二文目の最初の文字を出題順に並べ、そこにさっきのひらがな3文字をくっつけると…？";
+        revealAnswerInput.focus();
+      }
+    }
+
+    function showFinalReveal() {
+      revealStage = 6;
+      revealAnswerForm.hidden = true;
+      maskedPuzzles.hidden = true;
+      revealNext.hidden = true;
+      revealFeedback.textContent = "";
+      revealTitle.textContent = branchChoice === "bread"
+        ? "鏡の裏…？"
+        : "楽譜の裏…？";
     }
 
     function handleAnswer(event) {
@@ -198,13 +260,42 @@
     });
     document.querySelector("#result-next").addEventListener("click", () => showScreen("choice"));
     document.querySelectorAll("[data-choice]").forEach((button) => {
-      button.addEventListener("click", () => revealLetters(button.dataset.choice));
+      button.addEventListener("click", () => startReveal(button.dataset.choice));
     });
-    document.querySelector("#reveal-next").addEventListener("click", () => {
-      document.querySelector("#finish-title").textContent = CHRISTMAS_QUIZ.finishTitle;
-      document.querySelector("#finish-copy").textContent = CHRISTMAS_QUIZ.finishMessage;
-      document.querySelector("#finish-place").textContent = CHRISTMAS_QUIZ.giftLocation;
-      showScreen("finish");
+    revealAnswerForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const answer = normalizeAnswer(revealAnswerInput.value);
+
+      if (revealStage === 1) {
+        if (answer !== "のうら") {
+          revealFeedback.textContent = "もう一度考えてみてね。ひらがなで入力してみて。";
+          revealFeedback.classList.add("is-error");
+          revealAnswerInput.focus();
+          return;
+        }
+
+        revealStage = 2;
+        showRevealNextStage();
+        return;
+      }
+
+      if (revealStage === 5) {
+        const expectedAnswer = branchChoice === "bread" ? "かがみのうら" : "がくふのうら";
+        if (answer !== expectedAnswer) {
+          revealFeedback.textContent = "もう一度考えてみてね。";
+          revealFeedback.classList.add("is-error");
+          revealAnswerInput.focus();
+          return;
+        }
+
+        showFinalReveal();
+      }
+    });
+    revealNext.addEventListener("click", () => {
+      revealStage = revealStage === 2 ? 4 : revealStage + 1;
+      if (revealStage <= 5) {
+        showRevealNextStage();
+      }
     });
     document.querySelector("#answer-form").addEventListener("submit", handleAnswer);
     hintButton.addEventListener("click", () => {

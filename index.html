@@ -85,9 +85,14 @@
         <div class="scene" id="reveal" hidden>
           <div class="ornament" aria-hidden="true">✦</div>
           <p class="eyebrow">THE SECRET</p>
-          <h2>隠し場所を示す文字</h2>
-          <div class="revealed-letters" id="revealed-letters" aria-label="隠し場所を示す文字"></div>
-          <button class="primary-button" id="reveal-next" type="button">プレゼントを探しに行く</button>
+          <h2 id="reveal-title">隠し場所を示す文字</h2>
+          <div class="masked-puzzles" id="masked-puzzles" hidden></div>
+          <form class="answer-form reveal-answer-form" id="reveal-answer-form" hidden>
+            <input class="answer-input" id="reveal-answer-input" name="reveal-answer" type="text" autocomplete="off" placeholder="答えを入力">
+            <button class="primary-button" type="submit">答え合わせ</button>
+          </form>
+          <p class="feedback" id="reveal-feedback" aria-live="polite"></p>
+          <button class="primary-button" id="reveal-next" type="button" hidden>次へ</button>
         </div>
       </section>
       <p class="footer">with love, this Christmas</p>
