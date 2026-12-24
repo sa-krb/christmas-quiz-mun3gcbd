@@ -3,20 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10251e">
+  <meta name="theme-color" content="#fffdf7">
   <meta name="description" content="クリスマスの朝に届いた、小さな謎解きの招待状。">
   <title>クリスマスの朝の、小さな謎解き</title>
   <style>
     :root {
-      color-scheme: dark;
-      --forest: #10251e;
-      --forest-light: #19372b;
-      --gold: #d7bd7a;
-      --gold-bright: #f0dda8;
-      --cream: #f5f0e5;
-      --muted: #c0c6b8;
-      --wine: #6f3439;
-      --line: rgb(215 189 122 / 28%);
+      color-scheme: light;
+      --red: #d94b4b;
+      --red-dark: #b93c3c;
+      --green: #5dad7b;
+      --gold: #e8c979;
+      --gold-bright: #f6e3a6;
+      --cream: #fffdf7;
+      --brown: #51463d;
+      --muted: #74695f;
+      --line: rgb(232 201 121 / 48%);
       --serif: "Iowan Old Style", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
       --sans: "Avenir Next", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
     }
@@ -28,11 +29,11 @@
       min-height: 100svh;
       margin: 0;
       overflow-x: hidden;
-      color: var(--cream);
+      color: var(--brown);
       background:
-        radial-gradient(ellipse at 50% 5%, rgb(40 79 58 / 54%), transparent 48%),
-        radial-gradient(ellipse at 90% 92%, rgb(83 37 44 / 22%), transparent 38%),
-        linear-gradient(155deg, #10251e 0%, #0c1c18 60%, #111c19 100%);
+        radial-gradient(circle at 50% 0%, rgb(255 255 255 / 96%) 0 15%, transparent 48%),
+        radial-gradient(ellipse at 88% 90%, rgb(232 201 121 / 18%), transparent 36%),
+        linear-gradient(145deg, #fffdf7 0%, #fbf7e9 58%, #f6efe2 100%);
       font-family: var(--sans);
       -webkit-font-smoothing: antialiased;
     }
@@ -55,7 +56,8 @@
       width: var(--size);
       height: var(--size);
       border-radius: 50%;
-      background: #fff9e8;
+      background: #fff;
+      box-shadow: 0 0 5px rgb(93 173 123 / 35%);
       opacity: var(--opacity);
       animation: snowfall var(--duration) linear var(--delay) infinite;
     }
@@ -80,7 +82,7 @@
 
     .brand {
       margin: 0 0 20px;
-      color: var(--gold);
+      color: var(--red);
       font-family: var(--serif);
       font-size: 12px;
       letter-spacing: .24em;
@@ -90,10 +92,10 @@
       position: relative;
       padding: clamp(30px, 8vw, 52px) clamp(22px, 7vw, 48px) 34px;
       overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: 3px;
-      background: linear-gradient(145deg, rgb(26 51 41 / 96%), rgb(15 34 28 / 97%));
-      box-shadow: 0 24px 80px rgb(0 0 0 / 28%), inset 0 0 40px rgb(215 189 122 / 3%);
+      border: 1px solid rgb(232 201 121 / 62%);
+      border-radius: 18px;
+      background: rgb(255 253 247 / 94%);
+      box-shadow: 0 20px 60px rgb(81 70 61 / 14%), inset 0 0 40px rgb(232 201 121 / 8%);
     }
 
     .card::before, .card::after {
@@ -124,22 +126,23 @@
       height: 46px;
       margin: 0 auto 20px;
       place-items: center;
-      border: 1px solid var(--line);
+      border: 1px solid rgb(232 201 121 / 70%);
       border-radius: 50%;
-      color: var(--gold-bright);
+      color: var(--red);
+      background: #fff;
       font-size: 20px;
     }
 
     .eyebrow {
       margin: 0 0 13px;
-      color: var(--gold);
+      color: var(--green);
       font-size: 10px;
       letter-spacing: .24em;
     }
 
     h1, h2 {
       margin: 0;
-      color: var(--cream);
+      color: var(--brown);
       font-family: var(--serif);
       font-weight: 400;
       line-height: 1.65;
@@ -178,10 +181,10 @@
       width: 100%;
       min-height: 54px;
       padding: 14px 20px;
-      border: 1px solid var(--gold);
-      border-radius: 2px;
-      background: linear-gradient(110deg, #704047, #5c3036);
-      color: #fff8e9;
+      border: 1px solid var(--red);
+      border-radius: 999px;
+      background: linear-gradient(110deg, var(--red), var(--red-dark));
+      color: #fff;
       cursor: pointer;
       font-size: 13px;
       letter-spacing: .17em;
@@ -190,8 +193,8 @@
 
     .primary-button:hover {
       transform: translateY(-2px);
-      background: linear-gradient(110deg, #824b51, #6c3940);
-      box-shadow: 0 8px 25px rgb(0 0 0 / 20%);
+      background: linear-gradient(110deg, #e45b5b, #c74545);
+      box-shadow: 0 8px 25px rgb(217 75 75 / 22%);
     }
 
     .primary-button:focus-visible, .text-button:focus-visible, input:focus-visible {
@@ -212,17 +215,17 @@
 
     .progress-track {
       height: 2px;
-      background: rgb(245 240 229 / 13%);
+      background: rgb(93 173 123 / 18%);
     }
 
     .progress-bar {
       width: 0;
       height: 100%;
-      background: var(--gold);
+      background: var(--green);
       transition: width .45s ease;
     }
 
-    .riddle-copy { margin-top: 21px; color: var(--cream); font-size: 16px; }
+    .riddle-copy { margin-top: 21px; color: var(--brown); font-size: 16px; }
     .answer-form { margin-top: 26px; }
     .intro-form { margin: 0; }
 
@@ -230,46 +233,46 @@
       width: 100%;
       min-height: 52px;
       padding: 12px 16px;
-      border: 1px solid rgb(215 189 122 / 43%);
-      border-radius: 2px;
-      background: rgb(8 22 17 / 55%);
-      color: var(--cream);
+      border: 1px solid rgb(93 173 123 / 42%);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--brown);
       text-align: center;
       letter-spacing: .08em;
       transition: border-color .2s ease, background .2s ease;
     }
 
-    .answer-input::placeholder { color: #a7afa2; }
-    .answer-input:focus { border-color: var(--gold); background: rgb(8 22 17 / 78%); }
+    .answer-input::placeholder { color: #9a8f82; }
+    .answer-input:focus { border-color: var(--red); background: #fffefb; }
     .answer-form .primary-button { margin-top: 12px; }
     .intro-form .answer-input { margin-bottom: 12px; }
-    .intro-feedback { min-height: 24px; margin: 12px 0 0; color: var(--gold-bright); font-size: 12px; line-height: 1.8; white-space: pre-line; }
-    .intro-feedback.is-error { color: #f1aaa0; }
+    .intro-feedback { min-height: 24px; margin: 12px 0 0; color: var(--red-dark); font-size: 12px; line-height: 1.8; white-space: pre-line; }
+    .intro-feedback.is-error { color: #b93c3c; }
 
     .text-button {
       margin-top: 18px;
       padding: 7px 10px;
       border: 0;
       background: transparent;
-      color: var(--gold-bright);
+      color: var(--red);
       cursor: pointer;
       font-size: 12px;
       letter-spacing: .08em;
     }
 
-    .text-button:hover { color: white; }
+    .text-button:hover { color: var(--red-dark); }
 
     .hint-box, .feedback {
       min-height: 24px;
       margin: 14px 0 0;
-      color: var(--gold-bright);
+      color: var(--green);
       font-family: var(--serif);
       font-size: 13px;
       line-height: 1.8;
     }
 
     .hint-box:empty, .feedback:empty { display: none; }
-    .feedback.is-error { color: #e1a5a0; }
+    .feedback.is-error { color: #b93c3c; }
 
     .finish-gift {
       display: grid;
@@ -279,7 +282,8 @@
       place-items: center;
       border: 1px solid var(--gold);
       border-radius: 50%;
-      color: var(--gold-bright);
+      color: var(--red);
+      background: #fff;
       font-size: 34px;
       animation: glow 2.4s ease-in-out infinite;
     }
@@ -293,7 +297,7 @@
       padding: 15px 12px;
       border-top: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
-      color: var(--gold-bright);
+      color: var(--red-dark);
       font-family: var(--serif);
       font-size: 17px;
       letter-spacing: .1em;
@@ -306,9 +310,28 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    .celebration {
+      position: fixed;
+      z-index: 4;
+      top: 18%;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      pointer-events: none;
+      animation: celebrate 900ms ease-out forwards;
+    }
+
+    @keyframes celebrate {
+      to {
+        opacity: 0;
+        transform: translate(var(--x), var(--y)) rotate(var(--rotation));
+      }
+    }
+
     .footer {
       margin: 18px 0 0;
-      color: rgb(224 222 205 / 55%);
+      color: rgb(81 70 61 / 58%);
       font-family: var(--serif);
       font-size: 10px;
       letter-spacing: .12em;
@@ -465,6 +488,21 @@
       return value.trim().normalize("NFKC").replace(/[\s　]/g, "").toLocaleLowerCase("ja");
     }
 
+    function celebrateAnswer() {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const colors = ["#d94b4b", "#5dad7b", "#e8c979"];
+      for (let index = 0; index < 18; index += 1) {
+        const piece = document.createElement("span");
+        piece.className = "celebration";
+        piece.style.background = colors[index % colors.length];
+        piece.style.setProperty("--x", `${-140 + Math.random() * 280}px`);
+        piece.style.setProperty("--y", `${70 + Math.random() * 130}px`);
+        piece.style.setProperty("--rotation", `${180 + Math.random() * 540}deg`);
+        document.body.append(piece);
+        window.setTimeout(() => piece.remove(), 950);
+      }
+    }
+
     function handleAnswer(event) {
       event.preventDefault();
       if (isTransitioning) return;
@@ -483,6 +521,7 @@
       isTransitioning = true;
       feedback.textContent = "正解！すてきなひらめきです。";
       feedback.classList.remove("is-error");
+      celebrateAnswer();
       window.setTimeout(() => {
         puzzleIndex += 1;
         if (puzzleIndex < CHRISTMAS_QUIZ.puzzles.length) {
@@ -536,7 +575,7 @@
       flake.style.setProperty("--x", `${Math.random() * 100}%`);
       flake.style.setProperty("--size", `${2 + Math.random() * 3}px`);
       flake.style.setProperty("--opacity", `${0.2 + Math.random() * 0.45}`);
-      flake.style.setProperty("--duration", `${9 + Math.random() * 13}s`);
+      flake.style.setProperty("--duration", `${14 + Math.random() * 10}s`);
       flake.style.setProperty("--delay", `${-Math.random() * 20}s`);
       flake.style.setProperty("--drift", `${-45 + Math.random() * 90}px`);
       snow.append(flake);
