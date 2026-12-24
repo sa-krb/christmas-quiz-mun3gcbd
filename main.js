@@ -153,13 +153,9 @@
           ? "では、3つの問題の最初の文字を出題順に並べると…？"
           : "では、3つの問題の二文目の最初の文字を出題順に並べると…？";
         revealNext.textContent = "次へ";
-      } else if (revealStage === 3) {
-        revealTitle.textContent = "ヒントはあなたが持ってるよ";
-        revealNext.textContent = "次へ";
       } else if (revealStage === 4) {
         maskedPuzzles.replaceChildren();
         CHRISTMAS_QUIZ.puzzles.forEach((puzzle, index) => {
-          const [firstSentence, secondSentence] = puzzle.prompt.split("\n\n");
           const item = document.createElement("p");
           item.className = "masked-puzzle";
 
@@ -167,23 +163,29 @@
           number.textContent = `Question ${index + 1}`;
           item.append(number);
 
-          const copy = document.createTextNode(
-            branchChoice === "bread"
-              ? `＊\n\n${secondSentence}`
-              : `${firstSentence}\n\n＊`
-          );
+          let sentenceIndex = 0;
+          const maskedPrompt = puzzle.prompt.replace(/[^。]*。/g, (sentence) => {
+            sentenceIndex += 1;
+            const sentenceToMask = branchChoice === "bread" ? 1 : 2;
+            return sentenceIndex === sentenceToMask
+              ? `${"＊".repeat(Array.from(sentence).length)}\n`
+              : sentence;
+          });
+          const copy = document.createTextNode(maskedPrompt);
           item.append(copy);
           maskedPuzzles.append(item);
         });
         maskedPuzzles.hidden = false;
-        revealTitle.textContent = "欠けた問題文を読んでみて";
+        revealTitle.textContent = "ヒントは\nちゃんとあなたが持ってるよ";
         revealNext.textContent = "答えを入力する";
       } else if (revealStage === 5) {
         revealAnswerInput.value = "";
         revealAnswerInput.placeholder = "ひらがなで入力";
         revealAnswerForm.hidden = false;
         revealNext.hidden = true;
-        revealTitle.textContent = "欠けた文字を並べると…？";
+        revealTitle.textContent = branchChoice === "bread"
+          ? "3つの問題の最初の文字を出題順に並べ、そこにさっきのひらがな3文字をくっつけると…？"
+          : "3つの問題の二文目の最初の文字を出題順に並べ、そこにさっきのひらがな3文字をくっつけると…？";
         revealAnswerInput.focus();
       }
     }
@@ -278,7 +280,7 @@
       }
 
       if (revealStage === 5) {
-        const expectedAnswer = branchChoice === "bread" ? "かがみ" : "がくふ";
+        const expectedAnswer = branchChoice === "bread" ? "かがみのうら" : "がくふのうら";
         if (answer !== expectedAnswer) {
           revealFeedback.textContent = "もう一度考えてみてね。";
           revealFeedback.classList.add("is-error");
@@ -290,7 +292,7 @@
       }
     });
     revealNext.addEventListener("click", () => {
-      revealStage += 1;
+      revealStage = revealStage === 2 ? 4 : revealStage + 1;
       if (revealStage <= 5) {
         showRevealNextStage();
       }
