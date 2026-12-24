@@ -362,7 +362,7 @@
       <section class="card" aria-live="polite">
         <div class="scene" id="intro">
           <div class="ornament" aria-hidden="true">✦</div>
-          <p class="eyebrow">CHRISTMAS MORNING · 2026</p>
+          <p class="eyebrow">December 25th, 2026</p>
           <h1 id="intro-title"></h1>
           <p class="intro-copy" id="intro-copy"></p>
           <div class="divider" aria-hidden="true">✧</div>
@@ -410,8 +410,8 @@
   <script>
     // Edit this object to customize the story, riddles, accepted answers, and hints.
     const CHRISTMAS_QUIZ = {
-      introTitle: "クリスマスの朝に",
-      introMessage: "おはよう！メリークリスマス！\nサンタさんからちょっとした謎解きのプレゼントだよ",
+      introTitle: "Merry Christmas!",
+      introMessage: "サンタさんからちょっとした謎解きのプレゼントだよ",
       passcode: "あるようで無いクリスマス",
       puzzles: [
         {
@@ -548,7 +548,7 @@
       event.preventDefault();
       const passcode = normalizeAnswer(introPasscode.value);
       if (passcode !== normalizeAnswer(CHRISTMAS_QUIZ.passcode)) {
-        introFeedback.textContent = "そうなんだ。\n残念ながらこの謎解きを作ったサンタさんは\n違うクリスマスを想定していたみたい。";
+        introFeedback.textContent = "そうなんだ。\nこの謎解きを作ったサンタさんは\n違うクリスマスを想定していたみたいだけどね。";
         introFeedback.classList.add("is-error");
         introPasscode.focus();
         return;
