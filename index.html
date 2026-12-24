@@ -305,6 +305,86 @@
       letter-spacing: .1em;
     }
 
+    .result-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 24px 0;
+    }
+
+    .result-stat {
+      padding: 16px 8px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgb(255 253 248 / 48%);
+    }
+
+    .result-stat strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--red-dark);
+      font-family: var(--serif);
+      font-size: 28px;
+    }
+
+    .result-stat span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .choice-buttons {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .choice-button {
+      min-height: 64px;
+      border: 1px solid var(--green);
+      border-radius: 12px;
+      background: rgb(255 253 248 / 70%);
+      color: var(--brown);
+      cursor: pointer;
+      font-family: var(--serif);
+      font-size: 20px;
+      transition: transform .2s ease, background .2s ease;
+    }
+
+    .choice-button:hover {
+      transform: translateY(-2px);
+      background: #fffdf8;
+    }
+
+    .revealed-letters {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 7px;
+      margin: 28px 0 24px;
+    }
+
+    .revealed-letter {
+      display: grid;
+      aspect-ratio: 1;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: rgb(255 253 248 / 72%);
+      color: var(--red-dark);
+      font-family: var(--serif);
+      font-size: clamp(18px, 5vw, 24px);
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .revealed-letter.is-visible {
+      animation: letterReveal .45s ease forwards;
+    }
+
+    @keyframes letterReveal {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     [hidden] { display: none !important; }
     .scene { animation: appear .55s ease both; }
     @keyframes appear {
@@ -402,6 +482,41 @@
           <p class="finish-copy" id="finish-copy"></p>
           <p class="finish-place" id="finish-place"></p>
         </div>
+
+        <div class="scene" id="result" hidden>
+          <div class="ornament" aria-hidden="true">✦</div>
+          <p class="eyebrow">RESULT</p>
+          <h2>謎解きクリア！</h2>
+          <div class="result-stats">
+            <div class="result-stat">
+              <strong id="correct-count"></strong>
+              <span>正解数</span>
+            </div>
+            <div class="result-stat">
+              <strong id="elapsed-time"></strong>
+              <span>クリアタイム</span>
+            </div>
+          </div>
+          <button class="primary-button" id="result-next" type="button">次へ</button>
+        </div>
+
+        <div class="scene" id="choice" hidden>
+          <div class="ornament" aria-hidden="true">✦</div>
+          <p class="eyebrow">LAST QUESTION</p>
+          <h2>あなたはどちらかというとどっちだと思う？</h2>
+          <div class="choice-buttons">
+            <button class="choice-button" type="button" data-choice="bread">パン</button>
+            <button class="choice-button" type="button" data-choice="pizza">ピザ</button>
+          </div>
+        </div>
+
+        <div class="scene" id="reveal" hidden>
+          <div class="ornament" aria-hidden="true">✦</div>
+          <p class="eyebrow">THE SECRET</p>
+          <h2>隠し場所を示す文字</h2>
+          <div class="revealed-letters" id="revealed-letters" aria-label="隠し場所を示す文字"></div>
+          <button class="primary-button" id="reveal-next" type="button">プレゼントを探しに行く</button>
+        </div>
       </section>
       <p class="footer">with love, this Christmas</p>
     </div>
@@ -416,32 +531,35 @@
       puzzles: [
         {
           title: "最初の手がかり",
-          prompt: "夜空でいちばん明るく輝いて、\n旅人たちを導いたものはなあに？",
-          answers: ["星", "ほし"],
-          hints: ["空を見上げると見つかります。", "クリスマスツリーのてっぺんにも飾るもの。"]
+          prompt: "かぞえきれないほどの動物たちが、ある船に乗り込んでいきます。\nが、その船は普通の船ではなく、大洪水から命を守るために造られたものでした。よし、トナカイもちゃんといますね。\n\nさて、その船の名前はなんでしょう？",
+          answers: ["ノアの方舟", "ノアのはこぶね", "ノアの箱舟"],
+          hints: ["聖書に登場する船です。", "動物たちを乗せて洪水から守りました。"]
         },
         {
           title: "次の手がかり",
-          prompt: "赤い服に白いひげ。\n鈴の音といっしょにやってくる人はだあれ？",
-          answers: ["サンタ", "サンタクロース", "さんた", "さんたくろーす"],
-          hints: ["トナカイがひくそりに乗っています。", "クリスマスにプレゼントを届けてくれる人。"]
+          prompt: "がらりと景色が変わり、山や湖が雪や氷に覆われる季節がやってきました。\nくつを履き替え、板やそりなどを使って楽しむ競技がしたくなりますね。\n\nこれらを何と呼ぶでしょう？",
+          answers: ["ウィンタースポーツ", "ウインタースポーツ", "冬のスポーツ"],
+          hints: ["雪や氷で楽しむスポーツです。", "スキーやスノーボードなどがあります。"]
         },
         {
           title: "最後の手がかり",
-          prompt: "寒い冬の日、手をあたためてくれる。\n左右でひと組の、毛糸でできたものは？",
-          answers: ["手袋", "てぶくろ", "グローブ"],
-          hints: ["指を一本ずつ通して使います。", "漢字で「手」の「袋」と書きます。"]
+          prompt: "みんな、プレゼントをもらうときには中身だけでなく、見た目にもわくわくするものです。\nふだんより特別な贈り物に見えるよう、包装紙やリボンで飾ることを何というでしょう？",
+          answers: ["ラッピング", "ラップ", "包装"],
+          hints: ["プレゼントを包むときに使う言葉です。", "包装紙やリボンで飾ります。"]
         }
       ],
-      finishTitle: "プレゼントを見つけたね！",
-      finishMessage: "最後まで解いてくれてありがとう。\nすてきなクリスマスになりますように。",
-      giftLocation: "プレゼントは、ツリーの下を見てね"
+      finishTitle: "プレゼントを探しに行こう！",
+      finishMessage: "文字を順番に合わせて、隠し場所を推理してみてね。",
+      giftLocation: "もう一度じっくり見直してみよう"
     };
 
     const screens = {
       intro: document.querySelector("#intro"),
       puzzle: document.querySelector("#puzzle"),
-      finish: document.querySelector("#finish")
+      finish: document.querySelector("#finish"),
+      result: document.querySelector("#result"),
+      choice: document.querySelector("#choice"),
+      reveal: document.querySelector("#reveal")
     };
     const answerInput = document.querySelector("#answer-input");
     const introPasscode = document.querySelector("#intro-passcode");
@@ -452,6 +570,8 @@
     let puzzleIndex = 0;
     let hintIndex = 0;
     let isTransitioning = false;
+    let correctCount = 0;
+    let quizStartedAt = 0;
 
     function showScreen(name) {
       Object.entries(screens).forEach(([screenName, element]) => {
@@ -505,6 +625,42 @@
       }
     }
 
+    function formatElapsed(milliseconds) {
+      const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+    }
+
+    function showResult() {
+      document.querySelector("#correct-count").textContent = `${correctCount} / 3`;
+      document.querySelector("#elapsed-time").textContent = formatElapsed(Date.now() - quizStartedAt);
+      showScreen("result");
+    }
+
+    function revealLetters(choice) {
+      const questionLetters = choice === "bread"
+        ? ["か", "が", "み"]
+        : ["が", "く", "ふ"];
+      const answerLetters = ["の", "う", "ら"];
+      const letters = questionLetters.flatMap((letter, index) => [letter, answerLetters[index]]);
+
+      const container = document.querySelector("#revealed-letters");
+      container.replaceChildren();
+      letters.forEach((letter) => {
+        const element = document.createElement("span");
+        element.className = "revealed-letter";
+        element.textContent = letter;
+        container.append(element);
+      });
+
+      showScreen("reveal");
+      const letterElements = container.querySelectorAll(".revealed-letter");
+      letterElements.forEach((element, index) => {
+        window.setTimeout(() => element.classList.add("is-visible"), 250 * index);
+      });
+    }
+
     function handleAnswer(event) {
       event.preventDefault();
       if (isTransitioning) return;
@@ -520,6 +676,7 @@
         return;
       }
 
+      correctCount += 1;
       isTransitioning = true;
       feedback.textContent = "正解！すてきなひらめきです。";
       feedback.classList.remove("is-error");
@@ -529,10 +686,7 @@
         if (puzzleIndex < CHRISTMAS_QUIZ.puzzles.length) {
           renderPuzzle();
         } else {
-          document.querySelector("#finish-title").textContent = CHRISTMAS_QUIZ.finishTitle;
-          document.querySelector("#finish-copy").textContent = CHRISTMAS_QUIZ.finishMessage;
-          document.querySelector("#finish-place").textContent = CHRISTMAS_QUIZ.giftLocation;
-          showScreen("finish");
+          showResult();
         }
         isTransitioning = false;
       }, 850);
@@ -556,7 +710,20 @@
 
       introFeedback.textContent = "";
       introFeedback.classList.remove("is-error");
+      puzzleIndex = 0;
+      correctCount = 0;
+      quizStartedAt = Date.now();
       renderPuzzle();
+    });
+    document.querySelector("#result-next").addEventListener("click", () => showScreen("choice"));
+    document.querySelectorAll("[data-choice]").forEach((button) => {
+      button.addEventListener("click", () => revealLetters(button.dataset.choice));
+    });
+    document.querySelector("#reveal-next").addEventListener("click", () => {
+      document.querySelector("#finish-title").textContent = CHRISTMAS_QUIZ.finishTitle;
+      document.querySelector("#finish-copy").textContent = CHRISTMAS_QUIZ.finishMessage;
+      document.querySelector("#finish-place").textContent = CHRISTMAS_QUIZ.giftLocation;
+      showScreen("finish");
     });
     document.querySelector("#answer-form").addEventListener("submit", handleAnswer);
     hintButton.addEventListener("click", () => {
