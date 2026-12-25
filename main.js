@@ -30,6 +30,7 @@
 
     const screens = {
       intro: document.querySelector("#intro"),
+      interlude: document.querySelector("#interlude"),
       puzzle: document.querySelector("#puzzle"),
       finish: document.querySelector("#finish"),
       result: document.querySelector("#result"),
@@ -255,6 +256,9 @@
       introFeedback.classList.remove("is-error");
       puzzleIndex = 0;
       perfectCount = 0;
+      showScreen("interlude");
+    });
+    document.querySelector("#interlude-next").addEventListener("click", () => {
       quizStartedAt = Date.now();
       renderPuzzle();
     });
@@ -321,4 +325,16 @@
       flake.style.setProperty("--delay", `${-Math.random() * 20}s`);
       flake.style.setProperty("--drift", `${-45 + Math.random() * 90}px`);
       snow.append(flake);
+    }
+
+    const sparkleField = document.querySelector("#sparkle-field");
+    for (let index = 0; index < 18; index += 1) {
+      const corner = index % 4;
+      const sparkle = document.createElement("span");
+      sparkle.className = "sparkle";
+      sparkle.textContent = index % 2 === 0 ? "✦" : "✧";
+      sparkle.style.setProperty("--x", `${corner % 2 === 0 ? 4 + Math.random() * 4 : 92 + Math.random() * 4}%`);
+      sparkle.style.setProperty("--y", `${corner < 2 ? 8 + Math.random() * 10 : 82 + Math.random() * 10}%`);
+      sparkle.style.setProperty("--delay", `${Math.random() * 2.4}s`);
+      sparkleField.append(sparkle);
     }
