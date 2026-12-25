@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#bd6267">
-  <meta name="description" content="クリスマスの朝に届いた、小さな謎解きの招待状。">
-  <title>クリスマスの朝の、小さな謎解き</title>
+  <meta name="description" content="ちょっとしたクイズだよ！楽しんでね">
+  <title>クリスマスを祝う、とっておきの謎解き</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -26,6 +26,13 @@
             <button class="primary-button" id="start-button" type="submit">決定</button>
           </form>
           <p class="intro-feedback" id="intro-feedback" aria-live="polite"></p>
+        </div>
+
+        <div class="scene" id="interlude" hidden>
+          <div class="sparkle-field" id="sparkle-field" aria-hidden="true"></div>
+          <p class="eyebrow">A LITTLE SURPRISE</p>
+          <h2>そんな君に<br>ちょっとした謎を<br>用意したよ！</h2>
+          <button class="primary-button" id="interlude-next" type="button">謎をはじめる</button>
         </div>
 
         <div class="scene" id="puzzle" hidden>

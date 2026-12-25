@@ -30,6 +30,7 @@
 
     const screens = {
       intro: document.querySelector("#intro"),
+      interlude: document.querySelector("#interlude"),
       puzzle: document.querySelector("#puzzle"),
       finish: document.querySelector("#finish"),
       result: document.querySelector("#result"),
@@ -39,6 +40,7 @@
     const answerInput = document.querySelector("#answer-input");
     const introPasscode = document.querySelector("#intro-passcode");
     const introFeedback = document.querySelector("#intro-feedback");
+    const sparkleField = document.querySelector("#sparkle-field");
     const feedback = document.querySelector("#feedback");
     const hintBox = document.querySelector("#hint-box");
     const hintButton = document.querySelector("#hint-button");
@@ -88,6 +90,66 @@
       return value.trim().normalize("NFKC").replace(/[\s　]/g, "").toLocaleLowerCase("ja");
     }
 
+    function scatterSparkles() {
+      sparkleField.replaceChildren();
+      const fieldBounds = sparkleField.getBoundingClientRect();
+      const blockedAreas = [];
+      const addTextAreas = (element, clearance) => {
+        const textWalker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        let textNode = textWalker.nextNode();
+        while (textNode) {
+          const range = document.createRange();
+          range.selectNodeContents(textNode);
+          for (const rect of range.getClientRects()) {
+            blockedAreas.push({
+              left: rect.left - fieldBounds.left - clearance,
+              right: rect.right - fieldBounds.left + clearance,
+              top: rect.top - fieldBounds.top - clearance,
+              bottom: rect.bottom - fieldBounds.top + clearance
+            });
+          }
+          textNode = textWalker.nextNode();
+        }
+      };
+
+      addTextAreas(document.querySelector("#interlude h2"), 14);
+      addTextAreas(document.querySelector("#interlude .eyebrow"), 14);
+      addTextAreas(document.querySelector("#interlude-next"), 14);
+
+      const sparkleSize = 36;
+      const positions = [];
+      for (let index = 0; index < 18; index += 1) {
+        let position;
+        for (let attempt = 0; attempt < 120; attempt += 1) {
+          const x = Math.random() * Math.max(0, fieldBounds.width - sparkleSize);
+          const y = Math.random() * Math.max(0, fieldBounds.height - sparkleSize);
+          const overlapsText = blockedAreas.some((area) =>
+            x + sparkleSize > area.left &&
+            x < area.right &&
+            y + sparkleSize > area.top &&
+            y < area.bottom
+          );
+          const tooClose = positions.some((other) =>
+            Math.hypot(x - other.x, y - other.y) < 32
+          );
+          if (!overlapsText && !tooClose) {
+            position = { x, y };
+            break;
+          }
+        }
+
+        if (!position) continue;
+        positions.push(position);
+        const sparkle = document.createElement("span");
+        sparkle.className = "sparkle";
+        sparkle.textContent = index % 2 === 0 ? "✦" : "✧";
+        sparkle.style.setProperty("--x", `${position.x}px`);
+        sparkle.style.setProperty("--y", `${position.y}px`);
+        sparkle.style.setProperty("--delay", `${Math.random() * 2.4}s`);
+        sparkleField.append(sparkle);
+      }
+    }
+
     function celebrateAnswer() {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const colors = ["#bd6267", "#67977a", "#e9c77d"];
@@ -134,7 +196,7 @@
       revealFeedback.classList.remove("is-error");
       revealTitle.textContent = "3つの答えの最初の文字を出題順に並べると…？";
       revealAnswerForm.hidden = false;
-      revealAnswerInput.placeholder = "ひらがなで入力";
+      revealAnswerInput.placeholder = "ひらがな 3文字";
       maskedPuzzles.hidden = true;
       revealNext.hidden = true;
       showScreen("reveal");
@@ -180,7 +242,7 @@
         revealNext.textContent = "答えを入力する";
       } else if (revealStage === 5) {
         revealAnswerInput.value = "";
-        revealAnswerInput.placeholder = "ひらがなで入力";
+        revealAnswerInput.placeholder = "ひらがな 6文字";
         revealAnswerForm.hidden = false;
         revealNext.hidden = true;
         revealTitle.textContent = branchChoice === "bread"
@@ -255,6 +317,14 @@
       introFeedback.classList.remove("is-error");
       puzzleIndex = 0;
       perfectCount = 0;
+      showScreen("interlude");
+      document.fonts.ready.then(() => {
+        if (!screens.interlude.hidden) {
+          window.requestAnimationFrame(scatterSparkles);
+        }
+      });
+    });
+    document.querySelector("#interlude-next").addEventListener("click", () => {
       quizStartedAt = Date.now();
       renderPuzzle();
     });
