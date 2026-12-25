@@ -134,7 +134,7 @@
       revealFeedback.classList.remove("is-error");
       revealTitle.textContent = "3つの答えの最初の文字を出題順に並べると…？";
       revealAnswerForm.hidden = false;
-      revealAnswerInput.placeholder = "ひらがなで入力";
+      revealAnswerInput.placeholder = "ひらがな 3文字";
       maskedPuzzles.hidden = true;
       revealNext.hidden = true;
       showScreen("reveal");
@@ -180,7 +180,7 @@
         revealNext.textContent = "答えを入力する";
       } else if (revealStage === 5) {
         revealAnswerInput.value = "";
-        revealAnswerInput.placeholder = "ひらがなで入力";
+        revealAnswerInput.placeholder = "ひらがな 6文字";
         revealAnswerForm.hidden = false;
         revealNext.hidden = true;
         revealTitle.textContent = branchChoice === "bread"
