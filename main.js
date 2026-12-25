@@ -40,6 +40,7 @@
     const answerInput = document.querySelector("#answer-input");
     const introPasscode = document.querySelector("#intro-passcode");
     const introFeedback = document.querySelector("#intro-feedback");
+    const sparkleField = document.querySelector("#sparkle-field");
     const feedback = document.querySelector("#feedback");
     const hintBox = document.querySelector("#hint-box");
     const hintButton = document.querySelector("#hint-button");
@@ -87,6 +88,66 @@
 
     function normalizeAnswer(value) {
       return value.trim().normalize("NFKC").replace(/[\s　]/g, "").toLocaleLowerCase("ja");
+    }
+
+    function scatterSparkles() {
+      sparkleField.replaceChildren();
+      const fieldBounds = sparkleField.getBoundingClientRect();
+      const blockedAreas = [];
+      const addTextAreas = (element, clearance) => {
+        const textWalker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        let textNode = textWalker.nextNode();
+        while (textNode) {
+          const range = document.createRange();
+          range.selectNodeContents(textNode);
+          for (const rect of range.getClientRects()) {
+            blockedAreas.push({
+              left: rect.left - fieldBounds.left - clearance,
+              right: rect.right - fieldBounds.left + clearance,
+              top: rect.top - fieldBounds.top - clearance,
+              bottom: rect.bottom - fieldBounds.top + clearance
+            });
+          }
+          textNode = textWalker.nextNode();
+        }
+      };
+
+      addTextAreas(document.querySelector("#interlude h2"), 14);
+      addTextAreas(document.querySelector("#interlude .eyebrow"), 14);
+      addTextAreas(document.querySelector("#interlude-next"), 14);
+
+      const sparkleSize = 36;
+      const positions = [];
+      for (let index = 0; index < 18; index += 1) {
+        let position;
+        for (let attempt = 0; attempt < 120; attempt += 1) {
+          const x = Math.random() * Math.max(0, fieldBounds.width - sparkleSize);
+          const y = Math.random() * Math.max(0, fieldBounds.height - sparkleSize);
+          const overlapsText = blockedAreas.some((area) =>
+            x + sparkleSize > area.left &&
+            x < area.right &&
+            y + sparkleSize > area.top &&
+            y < area.bottom
+          );
+          const tooClose = positions.some((other) =>
+            Math.hypot(x - other.x, y - other.y) < 32
+          );
+          if (!overlapsText && !tooClose) {
+            position = { x, y };
+            break;
+          }
+        }
+
+        if (!position) continue;
+        positions.push(position);
+        const sparkle = document.createElement("span");
+        sparkle.className = "sparkle";
+        sparkle.textContent = index % 2 === 0 ? "✦" : "✧";
+        sparkle.style.setProperty("--x", `${position.x}px`);
+        sparkle.style.setProperty("--y", `${position.y}px`);
+        sparkle.style.setProperty("--delay", `${Math.random() * 2.4}s`);
+        sparkleField.append(sparkle);
+      }
     }
 
     function celebrateAnswer() {
@@ -257,6 +318,11 @@
       puzzleIndex = 0;
       perfectCount = 0;
       showScreen("interlude");
+      document.fonts.ready.then(() => {
+        if (!screens.interlude.hidden) {
+          window.requestAnimationFrame(scatterSparkles);
+        }
+      });
     });
     document.querySelector("#interlude-next").addEventListener("click", () => {
       quizStartedAt = Date.now();
@@ -325,16 +391,4 @@
       flake.style.setProperty("--delay", `${-Math.random() * 20}s`);
       flake.style.setProperty("--drift", `${-45 + Math.random() * 90}px`);
       snow.append(flake);
-    }
-
-    const sparkleField = document.querySelector("#sparkle-field");
-    for (let index = 0; index < 18; index += 1) {
-      const corner = index % 4;
-      const sparkle = document.createElement("span");
-      sparkle.className = "sparkle";
-      sparkle.textContent = index % 2 === 0 ? "✦" : "✧";
-      sparkle.style.setProperty("--x", `${corner % 2 === 0 ? 4 + Math.random() * 4 : 92 + Math.random() * 4}%`);
-      sparkle.style.setProperty("--y", `${corner < 2 ? 8 + Math.random() * 10 : 82 + Math.random() * 10}%`);
-      sparkle.style.setProperty("--delay", `${Math.random() * 2.4}s`);
-      sparkleField.append(sparkle);
     }
